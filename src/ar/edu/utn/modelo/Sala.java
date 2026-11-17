@@ -10,4 +10,6 @@ package ar.edu.utn.modelo;
  */
 public class Sala {
     private int numeroSala;
+    private int filas;
+    private int columnas;
 }

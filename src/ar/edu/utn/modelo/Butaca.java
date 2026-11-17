@@ -10,4 +10,7 @@ package ar.edu.utn.modelo;
  */
 public class Butaca {
     
+    private int fila;
+    private int columna;
+    
 }

@@ -4,10 +4,16 @@
  */
 package ar.edu.utn.modelo;
 
+import java.util.List;
+
 /**
  *
  * @author Maaj
  */
 public class Reserva {
-    
+    private String codigoReserva;
+    private Cliente cliente;
+    private Funcion funcion;
+    private List<Butaca> butacaElegida;
+    private double precio;
 }

@@ -9,5 +9,8 @@ package ar.edu.utn.modelo;
  * @author Maaj
  */
 public class Funcion {
-    
+    private Pelicula pelicula;
+    private Sala sala;
+    private String horario;
+    private double precio;
 }

@@ -9,5 +9,7 @@ package ar.edu.utn.modelo;
  * @author Maaj
  */
 public class Cliente {
+    private String nombre;
+    private String dni;
     
 }
