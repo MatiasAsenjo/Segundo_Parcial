@@ -4,13 +4,26 @@
  */
 package ar.edu.utn.modelo;
 
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
 /**
  *
  * @author Maaj
  */
-public class Funcion {
+public class Funcion implements Serializable{
     private Pelicula pelicula;
     private Sala sala;
-    private String horario;
+    private LocalDateTime horario;
     private double precio;
+
+    public Funcion(Pelicula pelicula, Sala sala, LocalDateTime horario, double precio) {
+        this.pelicula = pelicula;
+        this.sala = sala;
+        this.horario = horario;
+        this.precio = precio;
+    }
+    
+    
+    
 }

@@ -1,15 +1,33 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package ar.edu.utn.modelo;
+
+import java.io.Serializable;
 
 /**
  *
  * @author Maaj
  */
-public class Sala {
-    private int numeroSala;
+public class Sala implements Serializable{
+    private final int numeroSala;
     private int filas;
     private int columnas;
+
+    public Sala(int numeroSala, int filas, int columnas) {
+        this.numeroSala = numeroSala;
+        this.filas = filas;
+        this.columnas = columnas;
+    }
+
+    public int getNumeroSala() {
+        return numeroSala;
+    }
+
+    public int getFilas() {
+        return filas;
+    }
+
+    public int getColumnas() {
+        return columnas;
+    }
+    
+    
 }
