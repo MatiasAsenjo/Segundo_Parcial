@@ -5,6 +5,7 @@
 package ar.edu.utn.modelo;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  *
@@ -25,6 +26,29 @@ public class Cliente implements Serializable{
 
     public String getDni() {
         return dni;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)return true;
+        if(o == null || getClass() != o.getClass()){ 
+            return false;
+        }
+        Cliente cliente = (Cliente) o;
+        
+        if (this.dni == null || cliente.dni == null){
+            return false; 
+        }
+        
+        return this.dni.trim().equalsIgnoreCase(cliente.dni.trim());
+    }
+
+    @Override
+    public int hashCode() {
+        if (dni == null){
+            return 0;
+        }
+        return Objects.hash(dni.trim().toLowerCase());
     }
     
     

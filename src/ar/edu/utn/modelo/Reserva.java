@@ -16,14 +16,29 @@ public class Reserva implements Serializable{
     private final Cliente cliente;
     private Funcion funcion;
     private List<Butaca> butacaElegida;
-    private double precio;
+    private double precioTotal;
+    private EstadoReserva estado;
 
     public Reserva(String codigoReserva, Cliente cliente, Funcion funcion, List<Butaca> butacaElegida, double precio) {
         this.codigoReserva = codigoReserva;
         this.cliente = cliente;
         this.funcion = funcion;
+        this.precioTotal = precio;
+        this.estado = EstadoReserva.CONFIRMADA;
         this.butacaElegida = butacaElegida;
-        this.precio = precio;
+        
+        if (butacaElegida != null){
+            for (int i = 0; i < butacaElegida.size(); i++){
+                
+                Butaca butacaActual = butacaElegida.get(i);
+                if (butacaActual != null){
+                    this.butacaElegida.add(butacaActual);
+                }
+            }
+      
+        }
+        
+        
     }
 
     public String getCodigoReserva() {
@@ -42,22 +57,38 @@ public class Reserva implements Serializable{
         return butacaElegida;
     }
 
-    public double getPrecio() {
-        return precio;
+    public double getPrecioTotal() {
+        return precioTotal;
     }
+
+    public EstadoReserva getEstado() {
+        return estado;
+    }
+    
+    
 
     public void setFuncion(Funcion funcion) {
         this.funcion = funcion;
     }
 
     public void setButacaElegida(List<Butaca> butacaElegida) {
-        this.butacaElegida = butacaElegida;
+        if (butacaElegida != null){
+            for (int i = 0; i < butacaElegida.size(); i++){
+                
+                Butaca butacaActual = butacaElegida.get(i);
+                if (butacaActual != null){
+                    this.butacaElegida.add(butacaActual);
+                }
+            }
+        }
     }
 
-    public void setPrecio(double precio) {
-        this.precio = precio;
+    public void setPrecioTotal(double precioTotal) {
+        this.precioTotal = precioTotal;
     }
     
-    
+    public void cancelarReserva(){
+        this.estado = EstadoReserva.CANCELADA;
+    }
     
 }

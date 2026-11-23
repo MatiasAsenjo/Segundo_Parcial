@@ -29,5 +29,10 @@ public class Sala implements Serializable{
         return columnas;
     }
     
-    
+    public boolean contieneButaca(Butaca butaca){
+        if (butaca == null){
+            return false;
+        }
+        return butaca.getFila() >= 1 && butaca.getFila() <= this.filas && butaca.getColumna() >= 1 && butaca.getColumna() <= this.columnas;
+    }
 }

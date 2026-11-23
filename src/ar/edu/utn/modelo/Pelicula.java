@@ -8,14 +8,16 @@ import java.io.Serializable;
  */
 public class Pelicula implements Serializable{
     
-    private final String titulo;
-    private final int duracion;
+    private String titulo;
+    private int duracion;
     private boolean enCurso;
+    private boolean disponible;
 
     public Pelicula(String titulo, int duracion, boolean enCurso) {
         this.titulo = titulo;
         this.duracion = duracion;
         this.enCurso = enCurso;
+        this.disponible = true;
     }
 
     public String getTitulo() {
@@ -30,8 +32,26 @@ public class Pelicula implements Serializable{
         return enCurso;
     }
 
+    public boolean isDisponible() {
+        return disponible;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public void setDuracion(int duracion) {
+        this.duracion = duracion;
+    }
+    
+    
+
     public void setEnCurso(boolean transmitiendo) {
         this.enCurso = transmitiendo;
+    }
+
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
     }
     
     
