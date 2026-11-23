@@ -5,6 +5,7 @@
 package ar.edu.utn.modelo;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  *
@@ -29,8 +30,25 @@ public class Butaca implements Serializable{
         return columna;
     }
 
-    public String getUbicacion(){
-       
+    @Override
+    public String toString() {
+        char letra = (char)('A'  + (fila - 1));
+        return letra + String.valueOf(columna);
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)return true;
+        if(o == null || getClass() != o.getClass()) return false;
+        Butaca butaca = (Butaca) o;
+        return fila == butaca.fila && columna == butaca.columna;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(fila, columna); 
+    }
+
+    
     
 }

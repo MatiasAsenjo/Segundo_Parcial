@@ -23,6 +23,38 @@ public class Funcion implements Serializable{
         this.horario = horario;
         this.precio = precio;
     }
+
+    public Pelicula getPelicula() {
+        return pelicula;
+    }
+
+    public Sala getSala() {
+        return sala;
+    }
+
+    public LocalDateTime getHorario() {
+        return horario;
+    }
+
+    public double getPrecio() {
+        return precio;
+    }
+
+    public void setPelicula(Pelicula pelicula) {
+        this.pelicula = pelicula;
+    }
+
+    public void setSala(Sala sala) {
+        this.sala = sala;
+    }
+
+    public void setHorario(LocalDateTime horario) {
+        this.horario = horario;
+    }
+
+    public void setPrecio(double precio) {
+        this.precio = precio;
+    }
     
     
     
