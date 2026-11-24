@@ -51,7 +51,10 @@ public class Cliente implements Serializable{
         return Objects.hash(dni.trim().toLowerCase());
     }
     
-    
+    @Override
+    public String toString() {
+        return nombre + " (DNI: " + dni + ")";
+    }
     
     
 }

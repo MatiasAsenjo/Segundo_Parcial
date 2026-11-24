@@ -28,6 +28,6 @@ public class EntradaEstudiante extends Entrada{
     
     @Override
     public String toString() {
-        return "Entrada Estudiante (" + getButaca() + ") - $" + calcularPrecio();
+        return "Entrada Estudiante";
     }
 }

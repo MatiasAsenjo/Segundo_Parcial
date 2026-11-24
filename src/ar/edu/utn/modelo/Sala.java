@@ -1,6 +1,8 @@
  package ar.edu.utn.modelo;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -33,6 +35,17 @@ public class Sala implements Serializable{
         if (butaca == null){
             return false;
         }
-        return butaca.getFila() >= 1 && butaca.getFila() <= this.filas && butaca.getColumna() >= 1 && butaca.getColumna() <= this.columnas;
+        return butaca.getFila() >= 1 && butaca.getFila() <= this.filas && 
+               butaca.getColumna() >= 1 && butaca.getColumna() <= this.columnas;
+    }
+    
+    public List<Butaca> generarButacas() {
+        List<Butaca> butacas = new ArrayList<>();
+        for (int f = 1; f <= filas; f++) {
+            for (int c = 1; c <= columnas; c++) {
+                butacas.add(new Butaca(f, c));
+            }
+        }
+        return butacas;
     }
 }

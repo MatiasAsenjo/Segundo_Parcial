@@ -23,7 +23,7 @@ public class EntradaGeneral extends Entrada{
     
     @Override
     public String toString() {
-        return "Entrada General (" + getButaca() + ") - $" + calcularPrecio();
+        return "Entrada General";
     }
 
     

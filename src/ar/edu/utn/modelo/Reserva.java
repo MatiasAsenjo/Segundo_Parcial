@@ -4,7 +4,8 @@ package ar.edu.utn.modelo;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.time.LocalDateTime;
+import ar.edu.utn.excepcion.NegocioException;
 /**
  *
  * @author Maaj
@@ -16,20 +17,22 @@ public class Reserva implements Serializable{
     private List<Entrada> entradas;
     private double precioTotal;
     private EstadoReserva estado;
-
+    private final LocalDateTime fechaCreacion;
+     
     public Reserva(String codigoReserva, Cliente cliente, Funcion funcion, List<Entrada> entradas, double precio) {
+        if (codigoReserva == null || codigoReserva.trim().isEmpty()) {
+            throw new IllegalArgumentException("El codigo de reserva es obligatorio");
+        }
+        if (cliente == null || funcion == null) {
+            throw new IllegalArgumentException("La reserva necesita cliente y funcion");
+        }
         this.codigoReserva = codigoReserva.trim();
         this.cliente = cliente;
         this.funcion = funcion;
-        this.precioTotal = CalcularPrecioTotal();
+        this.precioTotal = calcularPrecioTotal();
+        this.entradas = entradas == null ? new ArrayList<Entrada>() : new ArrayList<>(entradas);
+        this.fechaCreacion = LocalDateTime.now();
         this.estado = EstadoReserva.CONFIRMADA;
-        
-        if(entradas != null){
-            this.entradas = entradas;
-        }else{
-            this.entradas = new ArrayList<>();
-        }
-        
         
     }
 
@@ -49,12 +52,21 @@ public class Reserva implements Serializable{
         return entradas;
     }
 
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
+    }
+    
+    
     public double getPrecioTotal() {
         return precioTotal;
     }
 
     public EstadoReserva getEstado() {
         return estado;
+    }
+
+    public void setEstado(EstadoReserva estado) {
+        this.estado = EstadoReserva.CONFIRMADA;
     }
     
     
@@ -63,28 +75,26 @@ public class Reserva implements Serializable{
         this.funcion = funcion;
     }
 
-    public void setButacaElegida(List<Entrada> entradas) {
-        if(entradas != null){
-            this.entradas = entradas;
-        }else{
-            this.entradas = new ArrayList<>();
+    public List<Butaca> getButacas() {
+        List<Butaca> butacas = new ArrayList<>();
+        for (Entrada e : entradas) {
+            butacas.add(e.getButaca());
         }
+        return butacas;
     }
 
-    public double CalcularPrecioTotal() {
+    private double calcularPrecioTotal() {
         double total = 0;
-        for (int i = 0; i < this.entradas.size(); i++){
-            Entrada entradaActual = this.entradas.get(i);
-            if (entradaActual != null){
-                total += entradaActual.calcularPrecio();
-            
-            }
+        for (Entrada entrada : entradas) {
+            total += entrada.calcularPrecio();
         }
-        
         return total;
     }
     
-    public void cancelarReserva(){
+    public void cancelarReserva() throws NegocioException{
+        if (estado == EstadoReserva.CANCELADA) {
+            throw new NegocioException("La reserva " + codigoReserva + " ya estaba cancelada.");
+        }
         this.estado = EstadoReserva.CANCELADA;
     }
     

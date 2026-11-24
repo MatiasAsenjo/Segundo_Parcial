@@ -35,7 +35,10 @@ public class Funcion implements Serializable{
     public LocalDateTime getHorario() {
         return horario;
     }
-
+    
+    public LocalDateTime getHorarioFin() {
+        return horario.plusMinutes(pelicula.getDuracion());
+    }
     public double getPrecio() {
         return precio;
     }
