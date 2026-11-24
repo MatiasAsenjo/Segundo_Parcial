@@ -59,6 +59,8 @@ public class Funcion implements Serializable{
         this.precio = precio;
     }
     
-    
+    public boolean yaComenzo(LocalDateTime ahora) {
+        return !horario.isAfter(ahora);
+    }
     
 }

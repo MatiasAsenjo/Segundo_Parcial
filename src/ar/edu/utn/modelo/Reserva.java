@@ -19,7 +19,7 @@ public class Reserva implements Serializable{
     private EstadoReserva estado;
     private final LocalDateTime fechaCreacion;
      
-    public Reserva(String codigoReserva, Cliente cliente, Funcion funcion, List<Entrada> entradas, double precio) {
+    public Reserva(String codigoReserva, Cliente cliente, Funcion funcion, List<Entrada> entradas) {
         if (codigoReserva == null || codigoReserva.trim().isEmpty()) {
             throw new IllegalArgumentException("El codigo de reserva es obligatorio");
         }
@@ -65,8 +65,8 @@ public class Reserva implements Serializable{
         return estado;
     }
 
-    public void setEstado(EstadoReserva estado) {
-        this.estado = EstadoReserva.CONFIRMADA;
+    public boolean estadoConfirmado() {
+        return estado == EstadoReserva.CONFIRMADA;
     }
     
     
