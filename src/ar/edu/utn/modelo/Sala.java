@@ -1,4 +1,4 @@
-package ar.edu.utn.modelo;
+ package ar.edu.utn.modelo;
 
 import java.io.Serializable;
 

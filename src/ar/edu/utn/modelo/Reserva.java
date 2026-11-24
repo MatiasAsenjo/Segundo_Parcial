@@ -1,10 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package ar.edu.utn.modelo;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -15,27 +13,21 @@ public class Reserva implements Serializable{
     private final String codigoReserva;
     private final Cliente cliente;
     private Funcion funcion;
-    private List<Butaca> butacaElegida;
+    private List<Entrada> entradas;
     private double precioTotal;
     private EstadoReserva estado;
 
-    public Reserva(String codigoReserva, Cliente cliente, Funcion funcion, List<Butaca> butacaElegida, double precio) {
-        this.codigoReserva = codigoReserva;
+    public Reserva(String codigoReserva, Cliente cliente, Funcion funcion, List<Entrada> entradas, double precio) {
+        this.codigoReserva = codigoReserva.trim();
         this.cliente = cliente;
         this.funcion = funcion;
-        this.precioTotal = precio;
+        this.precioTotal = CalcularPrecioTotal();
         this.estado = EstadoReserva.CONFIRMADA;
-        this.butacaElegida = butacaElegida;
         
-        if (butacaElegida != null){
-            for (int i = 0; i < butacaElegida.size(); i++){
-                
-                Butaca butacaActual = butacaElegida.get(i);
-                if (butacaActual != null){
-                    this.butacaElegida.add(butacaActual);
-                }
-            }
-      
+        if(entradas != null){
+            this.entradas = entradas;
+        }else{
+            this.entradas = new ArrayList<>();
         }
         
         
@@ -53,8 +45,8 @@ public class Reserva implements Serializable{
         return funcion;
     }
 
-    public List<Butaca> getButacaElegida() {
-        return butacaElegida;
+    public List<Entrada> getEntradas() {
+        return entradas;
     }
 
     public double getPrecioTotal() {
@@ -71,20 +63,25 @@ public class Reserva implements Serializable{
         this.funcion = funcion;
     }
 
-    public void setButacaElegida(List<Butaca> butacaElegida) {
-        if (butacaElegida != null){
-            for (int i = 0; i < butacaElegida.size(); i++){
-                
-                Butaca butacaActual = butacaElegida.get(i);
-                if (butacaActual != null){
-                    this.butacaElegida.add(butacaActual);
-                }
-            }
+    public void setButacaElegida(List<Entrada> entradas) {
+        if(entradas != null){
+            this.entradas = entradas;
+        }else{
+            this.entradas = new ArrayList<>();
         }
     }
 
-    public void setPrecioTotal(double precioTotal) {
-        this.precioTotal = precioTotal;
+    public double CalcularPrecioTotal() {
+        double total = 0;
+        for (int i = 0; i < this.entradas.size(); i++){
+            Entrada entradaActual = this.entradas.get(i);
+            if (entradaActual != null){
+                total += entradaActual.calcularPrecio();
+            
+            }
+        }
+        
+        return total;
     }
     
     public void cancelarReserva(){
