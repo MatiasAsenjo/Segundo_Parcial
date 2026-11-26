@@ -35,11 +35,9 @@ public class Cliente implements Serializable{
             return false;
         }
         Cliente cliente = (Cliente) o;
-        
         if (this.dni == null || cliente.dni == null){
             return false; 
         }
-        
         return this.dni.trim().equalsIgnoreCase(cliente.dni.trim());
     }
 

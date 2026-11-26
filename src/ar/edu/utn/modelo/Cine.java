@@ -37,9 +37,6 @@ public class Cine implements Serializable {
         return reservas;
     }
 
-    public int getUltimoNumeroReserva() {
-        return ultimoNumeroReserva;
-    }
     
     public String siguienteCodigoReserva() {
         ultimoNumeroReserva++;

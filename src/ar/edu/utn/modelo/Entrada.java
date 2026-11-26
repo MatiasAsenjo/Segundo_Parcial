@@ -35,4 +35,7 @@ public abstract class Entrada implements Serializable{
     }
     
     public abstract double calcularPrecio();
+    
+    public abstract String getNombreTipo();
+   
 }

@@ -22,9 +22,10 @@ public class EntradaGeneral extends Entrada{
     }
     
     @Override
-    public String toString() {
-        return "Entrada General";
+    public String getNombreTipo() {
+        return "General";
     }
+   
 
     
     

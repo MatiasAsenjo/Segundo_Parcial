@@ -30,7 +30,11 @@ public class Reserva implements Serializable{
         this.cliente = cliente;
         this.funcion = funcion;
         this.precioTotal = calcularPrecioTotal();
-        this.entradas = entradas == null ? new ArrayList<Entrada>() : new ArrayList<>(entradas);
+        if (entradas == null) {
+            this.entradas = new ArrayList<>();
+        } else {
+            this.entradas = new ArrayList<>(entradas);
+        }
         this.fechaCreacion = LocalDateTime.now();
         this.estado = EstadoReserva.CONFIRMADA;
         
@@ -96,6 +100,11 @@ public class Reserva implements Serializable{
             throw new NegocioException("La reserva " + codigoReserva + " ya estaba cancelada.");
         }
         this.estado = EstadoReserva.CANCELADA;
+    }
+    
+    @Override
+    public String toString() {
+        return codigoReserva + " - " + cliente.getNombre() + " - " + funcion + " - " + estado;
     }
     
 }

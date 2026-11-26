@@ -48,4 +48,9 @@ public class Sala implements Serializable{
         }
         return butacas;
     }
+    
+    @Override
+    public String toString() {
+        return "Sala " + numeroSala + " (" + filas + "x" + columnas + ")";
+    }
 }

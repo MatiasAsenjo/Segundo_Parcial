@@ -27,7 +27,8 @@ public class EntradaEstudiante extends Entrada{
     }
     
     @Override
-    public String toString() {
-        return "Entrada Estudiante";
+    public String getNombreTipo() {
+        return "Estudiante";
     }
+    
 }

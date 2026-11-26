@@ -54,7 +54,14 @@ public class Pelicula implements Serializable{
         this.disponible = disponible;
     }
     
-    
+    @Override
+    public String toString() {
+        String texto = titulo + " (" + duracion + " min)";
+        if (!disponible) {
+            texto = texto + " [inactiva]";
+        }
+        return texto;
+    }
     
     
 }

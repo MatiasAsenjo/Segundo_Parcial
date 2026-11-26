@@ -3,32 +3,34 @@ package ar.edu.utn.servicio;
 import ar.edu.utn.modelo.Butaca;
 import ar.edu.utn.modelo.Cliente;
 import ar.edu.utn.modelo.Entrada;
-import ar.edu.utn.modelo.EstadoReserva;
 import ar.edu.utn.modelo.Funcion;
 import ar.edu.utn.modelo.Reserva;
-import ar.edu.utn.modelo.Sala;
 import java.util.*;
 import ar.edu.utn.excepcion.NegocioException;
 import ar.edu.utn.modelo.TipoEntrada;
 import ar.edu.utn.modelo.Cine;
+import ar.edu.utn.modelo.Repositorio;
 import java.time.LocalDateTime;
 
 /**
  *
  * @author Maaj
  */
-public class ReservaServicio {
+public class ReservaServicio extends Servicio<Reserva>{
     
-    private final Cine cine;
-
     public ReservaServicio(Cine cine) {
-        this.cine = cine;
-    }    
+        super(cine);
+    }  
+    
+    @Override
+    protected Repositorio<Reserva> getRepositorio() {
+        return cine.getReservas();
+    }
 
     public Set<Butaca> butacasOcupadas(Funcion funcion) {
         Set<Butaca> ocupadas = new LinkedHashSet<>();
         for (Reserva r : cine.getReservas().listar()) {
-            if (r.estadoConfirmado() && r.getFuncion() == funcion) {
+            if (r.estadoConfirmado() && Objects.equals(r.getFuncion(), funcion)) {
                 ocupadas.addAll(r.getButacas());
             }
         }
@@ -36,6 +38,9 @@ public class ReservaServicio {
     }    
        
     public boolean estaDisponible(Funcion funcion, Butaca butaca) {
+        if (funcion == null || funcion.getSala() == null || butaca == null) {
+            return false;
+        }
         return funcion.getSala().contieneButaca(butaca) && !butacasOcupadas(funcion).contains(butaca);
     } 
     
@@ -59,7 +64,7 @@ public class ReservaServicio {
         return total;
     }
     
-    public Reserva cofirmarReserva(Cliente cliente, Funcion funcion, Map<Butaca, TipoEntrada> seleccion) throws NegocioException {
+    public Reserva confirmarReserva(Cliente cliente, Funcion funcion, Map<Butaca, TipoEntrada> seleccion) throws NegocioException {
       validarCliente(cliente);
         if (funcion == null || !cine.getFunciones().contiene(funcion)) {
             throw new NegocioException("Debe seleccionar una funcion.");
@@ -108,20 +113,35 @@ public class ReservaServicio {
         return null;
     }
     
+    public List<Reserva> buscarPorDni(String dni) {
+        String d = "";
+        if (dni != null) {
+            d = dni.trim();
+        }
+        List<Reserva> encontradas = new ArrayList<>();
+        for (Reserva r : cine.getReservas().listar()) {
+            if (r.getCliente().getDni().equalsIgnoreCase(d)) {
+                encontradas.add(r);
+            }
+        }
+        return encontradas;
+    }
+    
     public Reserva cancelarReserva(String codigo) throws NegocioException {
         Reserva reserva = buscarPorCodigo(codigo);
         if (reserva == null) {
-            throw new NegocioException("No existe una reserva con el codigo " + (codigo == null ? "" : codigo.trim()) + ".");
+            String codigoLimpio = "";
+            if (codigo != null) {
+                codigoLimpio = codigo.trim();
+            }
+            throw new NegocioException("No existe una reserva con el codigo " + codigoLimpio + ".");
         }
         reserva.cancelarReserva();
         return reserva;
     }
     
-    public List<Reserva> listarTodas() {
-        return cine.getReservas().listar();
-    }
     
-    // metodos internos
+
     private List<Entrada> armarEntradas(Funcion funcion, Map<Butaca, TipoEntrada> seleccion) {
         List<Entrada> entradas = new ArrayList<>();
         for (Map.Entry<Butaca, TipoEntrada> par : seleccion.entrySet()) {
@@ -135,11 +155,21 @@ public class ReservaServicio {
             throw new NegocioException("El nombre del cliente es obligatorio.");
         }
         String dni = cliente.getDni();
-        if (dni == null || !dni.matches("\\d{7,9}")) {
+        if (!esDniValido(cliente.getDni())) {
             throw new NegocioException("El DNI debe tener entre 7 y 9 digitos (solo numeros).");
         }
     }
     
-    
-    
+    private boolean esDniValido(String dni) {
+        if (dni == null || dni.length() < 7 || dni.length() > 9) {
+            return false;
+        }
+        for (int i = 0; i < dni.length(); i++) {
+            char c = dni.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
+    }
 }

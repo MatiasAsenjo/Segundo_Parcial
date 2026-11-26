@@ -6,12 +6,13 @@ package ar.edu.utn.modelo;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  *
  * @author Maaj
  */
-public class Funcion implements Serializable{
+public class Funcion implements Serializable, Comparable<Funcion>{
     private Pelicula pelicula;
     private Sala sala;
     private LocalDateTime horario;
@@ -43,18 +44,6 @@ public class Funcion implements Serializable{
         return precio;
     }
 
-    public void setPelicula(Pelicula pelicula) {
-        this.pelicula = pelicula;
-    }
-
-    public void setSala(Sala sala) {
-        this.sala = sala;
-    }
-
-    public void setHorario(LocalDateTime horario) {
-        this.horario = horario;
-    }
-
     public void setPrecio(double precio) {
         this.precio = precio;
     }
@@ -63,4 +52,36 @@ public class Funcion implements Serializable{
         return !horario.isAfter(ahora);
     }
     
+    @Override
+    public int compareTo(Funcion otra) {
+        return this.horario.compareTo(otra.horario);
+    }
+    
+    @Override
+    public String toString() {
+        return pelicula.getTitulo() + " - Sala: " + sala.getNumeroSala();
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Funcion otra = (Funcion) o;
+        if (horario == null || otra.horario == null || sala == null || otra.sala == null) {
+            return false;
+        }
+        return horario.equals(otra.horario) && sala.equals(otra.sala);
+    }
+
+    @Override
+    public int hashCode() {
+        if (horario == null || sala == null) {
+            return 0;
+        }
+        return Objects.hash(horario, sala);
+    }
 }

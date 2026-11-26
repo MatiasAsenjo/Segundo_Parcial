@@ -12,17 +12,17 @@ import java.util.Collections;
 import java.util.Comparator;
 import ar.edu.utn.modelo.Cine;
 import ar.edu.utn.excepcion.NegocioException;
+import ar.edu.utn.modelo.Repositorio;
+import java.util.Objects;
 
 /**
  *
  * @author Maaj
  */
-public class FuncionServicio {
+public class FuncionServicio extends Servicio<Funcion>{
     
-    private final Cine cine;
-
     public FuncionServicio(Cine cine) {
-        this.cine = cine;
+        super(cine);
     }
 
     public LocalDateTime calcularHorarioFin(Funcion funcion) {
@@ -47,7 +47,7 @@ public class FuncionServicio {
 
     public boolean haySuperposicion(Sala sala, LocalDateTime inicioNueva, LocalDateTime finNueva) {
         for (Funcion actual : cine.getFunciones().listar()) {
-            if (actual.getSala() == sala) {
+            if (Objects.equals(actual.getSala(), sala)) {
                 LocalDateTime inicioExistente = actual.getHorario();
                 LocalDateTime finExistente = calcularHorarioFin(actual);
                 if (inicioNueva.isBefore(finExistente) && finNueva.isAfter(inicioExistente)) {
@@ -81,15 +81,22 @@ public class FuncionServicio {
         cine.getFunciones().agregar(nueva);
         return nueva;
     }
-
-    public List<Funcion> listarTodas() {
-        return ordenar(cine.getFunciones().listar());
+    
+    @Override
+    protected Repositorio<Funcion> getRepositorio() {
+        return cine.getFunciones();
     }
-
+    
+    @Override
+    public List<Funcion> listarTodos() {
+        return ordenar(super.listarTodos());
+    }
+    
+    
     public List<Funcion> buscarPorSala(Sala sala) {
         List<Funcion> encontradas = new ArrayList<>();
         for (Funcion f : cine.getFunciones().listar()) {
-            if (f.getSala() == sala) {
+            if (Objects.equals(f.getSala(), sala)) {
                 encontradas.add(f);
             }
         }
@@ -103,6 +110,20 @@ public class FuncionServicio {
         }
         for (Funcion f : cine.getFunciones().listar()) {
             if (f.getHorario().toLocalDate().equals(fecha)) {
+                encontradas.add(f);
+            }
+        }
+        return ordenar(encontradas);
+    }
+    
+    public List<Funcion> buscarPorPelicula(String texto) {
+        String t = "";
+        if (texto != null) {
+            t = texto.trim().toLowerCase();
+        }
+        List<Funcion> encontradas = new ArrayList<>();
+        for (Funcion f : cine.getFunciones().listar()) {
+            if (f.getPelicula().getTitulo().toLowerCase().contains(t)) {
                 encontradas.add(f);
             }
         }

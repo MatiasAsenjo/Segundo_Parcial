@@ -35,4 +35,12 @@ public class Repositorio<T> implements Serializable {
     public int cantidad() {
         return elementos.size();
     }
+    
+    public T obtener(int indice) {
+        if (indice < 0 || indice >= elementos.size()) {
+            throw new IndexOutOfBoundsException("Indice fuera de rango: " + indice);
+        }
+        return elementos.get(indice);
+    }
+    
 }
