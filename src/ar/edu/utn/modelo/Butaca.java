@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package ar.edu.utn.modelo;
 
 import java.io.Serializable;
@@ -16,12 +12,13 @@ public class Butaca implements Serializable{
     private final int fila;
     private final int columna;
     
-
+    //contructor
     public Butaca(int fila, int columna) {
         this.fila = fila;
         this.columna = columna;
     }
-
+    
+    //getters
     public int getFila() {
         return fila;
     }
@@ -29,7 +26,9 @@ public class Butaca implements Serializable{
     public int getColumna() {
         return columna;
     }
-
+    
+    
+    
     @Override
     public String toString() {
         char letra = (char)('A'  + (fila - 1));

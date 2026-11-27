@@ -15,7 +15,7 @@ public class EntradaEstudiante extends Entrada{
         super(butaca, precioBase);
     }
 
-    public static double getDESCUENTO_ESTUDIANTE() {
+    public static double getDescuento() {
         return DESCUENTO_ESTUDIANTE;
     }
 

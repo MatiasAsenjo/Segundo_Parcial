@@ -54,7 +54,7 @@ public class DatosPrueba {
                 seleccion(new Butaca(3, 4), TipoEntrada.GENERAL, new Butaca(3, 5), TipoEntrada.ESTUDIANTE));
         reservas.confirmarReserva(new Cliente("Lionel Messi", "28999888"), f2,
                 seleccion(new Butaca(3, 4), TipoEntrada.GENERAL));
-        reservas.confirmarReserva(new Cliente("Jorge Sampaoli", "35111222"), f4,
+        reservas.confirmarReserva(new Cliente("Carlos Garcia", "35111222"), f4,
                 seleccion(new Butaca(1, 1), TipoEntrada.ESTUDIANTE, new Butaca(1, 2), TipoEntrada.ESTUDIANTE,
                         new Butaca(1, 3), TipoEntrada.GENERAL));
         
