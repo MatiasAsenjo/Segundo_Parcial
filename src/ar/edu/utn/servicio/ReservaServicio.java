@@ -55,10 +55,10 @@ public class ReservaServicio extends Servicio<Reserva>{
         return libres;
     }
     
-    public double calcularValorFinal(Funcion funcion, Map<Butaca, TipoEntrada> seleccion){
+    public double calcularValorFinal(Map<Butaca, TipoEntrada> seleccion){
         double total = 0;
         
-        for (Entrada e : armarEntradas(funcion, seleccion)){
+        for (Entrada e : armarEntradas(seleccion)){
             total += e.calcularPrecio();
         }
         return total;
@@ -89,7 +89,7 @@ public class ReservaServicio extends Servicio<Reserva>{
             }
         }
         
-        List<Entrada> entradas = armarEntradas(funcion, seleccion);
+        List<Entrada> entradas = armarEntradas(seleccion);
         Reserva reserva = new Reserva(cine.siguienteCodigoReserva(), cliente, funcion, entradas);
         if (!cine.getClientes().contiene(cliente)) {
             cine.getClientes().agregar(cliente);
@@ -142,10 +142,10 @@ public class ReservaServicio extends Servicio<Reserva>{
     
     
 
-    private List<Entrada> armarEntradas(Funcion funcion, Map<Butaca, TipoEntrada> seleccion) {
+    private List<Entrada> armarEntradas(Map<Butaca, TipoEntrada> seleccion) {
         List<Entrada> entradas = new ArrayList<>();
         for (Map.Entry<Butaca, TipoEntrada> par : seleccion.entrySet()) {
-            entradas.add(par.getValue().crear(par.getKey(), funcion.getPrecio()));
+            entradas.add(par.getValue().crear(par.getKey()));
         }
         return entradas;
     }

@@ -36,19 +36,20 @@ public class DatosPrueba {
         Sala sala1 = salas.registrar(1, 6, 8);
         Sala sala2 = salas.registrar(2, 5, 6);
         
-        Pelicula p1 = peliculas.registrar("Toy Story", 120, true);
-        Pelicula p2 = peliculas.registrar("Robocop", 105, true);
-        Pelicula p3 = peliculas.registrar("Busqueda Implacable", 95, true);
+        Pelicula p1 = peliculas.registrar("Toy Story", 120);
+        Pelicula p2 = peliculas.registrar("Robocop", 105);
+        Pelicula p3 = peliculas.registrar("Busqueda Implacable", 95);
         
         LocalDate manana = LocalDate.now().plusDays(1);//Mañana
         LocalDate pasadoManana = LocalDate.now().plusDays(2);
         
-        Funcion f1 = funciones.crearFuncion(p1, sala1, manana.atTime(LocalTime.of(18, 0)), 5000);
-        Funcion f2 = funciones.crearFuncion(p2, sala1, manana.atTime(LocalTime.of(21, 0)), 5000);
-        funciones.crearFuncion(p3, sala2, manana.atTime(LocalTime.of(17, 30)), 4500);
-        Funcion f4 = funciones.crearFuncion(p1, sala1, manana.atTime(LocalTime.of(18, 0)), 5000);
-        funciones.crearFuncion(p2, sala1, pasadoManana.atTime(LocalTime.of(19, 0)), 5500);
-        funciones.crearFuncion(p3, sala2, pasadoManana.atTime(LocalTime.of(16, 0)), 4500);
+        Funcion f1 = funciones.crearFuncion(p1, sala1, manana.atTime(LocalTime.of(18, 0)));
+        Funcion f2 = funciones.crearFuncion(p2, sala1, manana.atTime(LocalTime.of(21, 0)));
+        Funcion f4 = funciones.crearFuncion(p1, sala2, manana.atTime(LocalTime.of(20, 0)));
+        
+        funciones.crearFuncion(p3, sala2, manana.atTime(LocalTime.of(17, 30)));
+        funciones.crearFuncion(p2, sala1, pasadoManana.atTime(LocalTime.of(19, 0)));
+        funciones.crearFuncion(p3, sala2, pasadoManana.atTime(LocalTime.of(16, 0)));
         
         reservas.confirmarReserva(new Cliente("Pablo Perez", "30123456"), f1,
                 seleccion(new Butaca(3, 4), TipoEntrada.GENERAL, new Butaca(3, 5), TipoEntrada.ESTUDIANTE));

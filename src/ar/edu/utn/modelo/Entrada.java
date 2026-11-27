@@ -7,10 +7,14 @@ import java.io.Serializable;
  * @author Maaj
  */
 public abstract class Entrada implements Serializable{
-    private final Butaca butaca;
-    private final double precioBase;
+    
+    public static final double PRECIO_BASE = 5000;
+    
+    private Butaca butaca;
+    private double precioBase;
 
-    public Entrada(Butaca butaca, double precioBase) {
+    //Constructor
+    public Entrada(Butaca butaca) {
         if (butaca == null){
             throw new IllegalArgumentException("Se debe elegir una butaca");
         }
@@ -20,12 +24,10 @@ public abstract class Entrada implements Serializable{
         }
         
         this.butaca = butaca;
-        this.precioBase = precioBase;
+        this.precioBase = PRECIO_BASE;
     }
 
-    
-    
-    
+    //getters y setters
     public Butaca getButaca() {
         return butaca;
     }
@@ -33,7 +35,13 @@ public abstract class Entrada implements Serializable{
     public double getPrecioBase() {
         return precioBase;
     }
+
+    public void setButaca(Butaca butaca) {
+        this.butaca = butaca;
+    }
+
     
+    //metodos abstractos para que hereden las clases hijas y lo definan por si mismo
     public abstract double calcularPrecio();
     
     public abstract String getNombreTipo();

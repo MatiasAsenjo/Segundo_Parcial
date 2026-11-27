@@ -12,19 +12,19 @@ import java.util.Objects;
  *
  * @author Maaj
  */
-public class Funcion implements Serializable, Comparable<Funcion>{
+public class Funcion implements Serializable{
     private Pelicula pelicula;
     private Sala sala;
     private LocalDateTime horario;
-    private double precio;
-
-    public Funcion(Pelicula pelicula, Sala sala, LocalDateTime horario, double precio) {
+    
+    //Constructor
+    public Funcion(Pelicula pelicula, Sala sala, LocalDateTime horario) {
         this.pelicula = pelicula;
         this.sala = sala;
         this.horario = horario;
-        this.precio = precio;
     }
-
+    
+    //getters
     public Pelicula getPelicula() {
         return pelicula;
     }
@@ -40,21 +40,14 @@ public class Funcion implements Serializable, Comparable<Funcion>{
     public LocalDateTime getHorarioFin() {
         return horario.plusMinutes(pelicula.getDuracion());
     }
-    public double getPrecio() {
-        return precio;
-    }
 
-    public void setPrecio(double precio) {
-        this.precio = precio;
-    }
     
+    //setters
+
+    
+    //confirma si la funcion ya paso (o por lo menos esta en emision) 
     public boolean yaComenzo(LocalDateTime ahora) {
         return !horario.isAfter(ahora);
-    }
-    
-    @Override
-    public int compareTo(Funcion otra) {
-        return this.horario.compareTo(otra.horario);
     }
     
     @Override

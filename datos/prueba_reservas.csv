@@ -1,1 +1,6 @@
 codigo;estado;dni;cliente;pelicula;sala;fecha_funcion;butacas;tipos_entrada;importe_total
+C-0001;CONFIRMADA;30123456;Pablo Perez;Toy Story;1;28/11/2026 18:00;C4 C5;General Estudiante;8500.00
+C-0002;CONFIRMADA;28999888;Lionel Messi;Robocop;1;28/11/2026 21:00;C4;General;5000.00
+C-0003;CONFIRMADA;35111222;Carlos Garcia;Toy Story;2;28/11/2026 20:00;A1 A2 A3;Estudiante Estudiante General;12000.00
+C-0004;CANCELADA;33444555;Valentina Gomez;Toy Story;1;28/11/2026 14:00;B1 B2;General Estudiante;8500.00
+C-0005;CONFIRMADA;33444555;Valentina Gomez;Busqueda Implacable;2;28/11/2026 17:30;B1;General;5000.00

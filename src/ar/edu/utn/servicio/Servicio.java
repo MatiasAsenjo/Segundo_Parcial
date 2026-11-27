@@ -7,6 +7,10 @@ import java.util.List;
 /**
  *
  * @author Maaj
+ * 
+ * es una clase abstracta y generica para que de esa forma se junte en un solo lugar las operaciones comunes de todos los servicios,
+ * permita que el mismo molde sirva para distintos tipos, evite que alguien instancie Servicio por sí solo 
+ *  y obligue a cada hijo a indicar de dónde saca sus datos mediante getRepositorio()
  */
 public abstract class Servicio<T> {
     
@@ -16,6 +20,9 @@ public abstract class Servicio<T> {
         this.cine = cine;
     }
     
+    /**
+     * es un metodo abstracto el cual cada hijo devuelve el repositorio de su entidad. El padre lo usa sin saber cual es.
+     */
     protected abstract Repositorio<T> getRepositorio();
 
     public List<T> listarTodos() {

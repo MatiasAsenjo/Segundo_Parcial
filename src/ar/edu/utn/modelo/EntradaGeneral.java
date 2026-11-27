@@ -9,12 +9,13 @@ package ar.edu.utn.modelo;
  * @author Maaj
  */
 public class EntradaGeneral extends Entrada{
-
-    public EntradaGeneral(Butaca butaca, double precioBase) {
-        super(butaca, precioBase);
+    
+    //constructor
+    public EntradaGeneral(Butaca butaca) {
+        super(butaca);
     }
 
-    
+    //Metodos heredados de su clase padre y definidos para esta clase
     @Override
     public double calcularPrecio(){
         return getPrecioBase();

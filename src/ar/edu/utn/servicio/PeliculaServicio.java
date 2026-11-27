@@ -17,23 +17,27 @@ public class PeliculaServicio extends Servicio<Pelicula>{
         super(cine);
     }
     
+    /**
+     * Indica al padre que este servicio trabaja con el repositorio de peliculas.
+     */
     @Override
     protected Repositorio<Pelicula> getRepositorio() {
         return cine.getPeliculas();
     }
     
-    
-    public Pelicula registrar(String titulo, int duracion, boolean enCurso) throws NegocioException {
+    //Registra una pelicula nueva (activa) si los datos son validos y el titulo no existe.
+    public Pelicula registrar(String titulo, int duracion) throws NegocioException {
         validar(titulo, duracion);
         if (existeTitulo(titulo, null)) {
             throw new NegocioException("Ya existe una pelicula con el titulo \"" + titulo.trim() + "\".");
         }
-        Pelicula nueva = new Pelicula(titulo.trim(), duracion, enCurso);
+        Pelicula nueva = new Pelicula(titulo.trim(), duracion);
         cine.getPeliculas().agregar(nueva);
         return nueva;
     }
-
-    public void modificar(Pelicula pelicula, String titulo, int duracion, boolean enCurso) throws NegocioException {
+    
+    //medifica los valores de la peliculas registrada
+    public void modificar(Pelicula pelicula, String titulo, int duracion, boolean disponble) throws NegocioException {
         exigirRegistrado(pelicula, "Seleccione una pelicula registrada.");
         validar(titulo, duracion);
         if (existeTitulo(titulo, pelicula)) {
@@ -41,10 +45,10 @@ public class PeliculaServicio extends Servicio<Pelicula>{
         }
         pelicula.setTitulo(titulo.trim());
         pelicula.setDuracion(duracion);
-        pelicula.setEnCurso(enCurso);
+        pelicula.setDisponible(disponble);
     }
     
-    
+    //metodos auxiliares 
     private void validar(String titulo, int duracion) throws NegocioException {
         if (titulo == null || titulo.trim().isEmpty()) {
             throw new NegocioException("El titulo de la pelicula es obligatorio.");
@@ -63,6 +67,7 @@ public class PeliculaServicio extends Servicio<Pelicula>{
         return false;
     }
     
+    //manejan la disponibilidad de la pelicula 
     public void desactivar(Pelicula pelicula) throws NegocioException {
         exigirRegistrado(pelicula, "Seleccione una pelicula registrada.");
         pelicula.setDisponible(false);

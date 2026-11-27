@@ -18,12 +18,18 @@ import java.util.Locale;
 /**
  *
  * @author Maaj
+ * 
+ * Exporta las reservas del cine a un archivo CSV legible (separado por ';') y permite leer sus lineas.
+ * Mantieniendo el formateo y la escritura de archivos fuera del modelo y de la interfaz.
  */
 public class ExportadorReservas {
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public static final String ENCABEZADO = "codigo;estado;dni;cliente;pelicula;sala;fecha_funcion;butacas;tipos_entrada;importe_total";
 
+    /*crea las carpetas necesarias si no existen y escribe el encabezado mas una linea CSV
+    por cada reserva valida en la ruta indicada.
+    */
     public void exportar(List<Reserva> reservas, Path destino) throws PersistenciaException {
         if (reservas == null) {
             throw new IllegalArgumentException("La lista de reservas no puede ser nula");
@@ -31,7 +37,7 @@ public class ExportadorReservas {
         if (destino == null) {
             throw new IllegalArgumentException("La ruta de destino no puede ser nula");
         }
-        Path rutaAbsoluta = destino.toAbsolutePath();
+        Path rutaAbsoluta = destino.toAbsolutePath();//usar .toAbsolutePath() para sabés exactamente en qué carpeta del disco se va a escribir o leer el archivo.
         try {
             Path carpeta = rutaAbsoluta.getParent();
             if (carpeta != null) {
@@ -51,7 +57,8 @@ public class ExportadorReservas {
             throw new PersistenciaException("No se pudo exportar reservas a " + rutaAbsoluta + ": " + e.getMessage(), e);
         }
     }
-
+    
+    //lee el archivo de texto línea por línea y devuelve todas las líneas en una lista.
     public List<String> leerLineas(Path origen) throws PersistenciaException {
         if (origen == null) {
             throw new IllegalArgumentException("La ruta de origen no puede ser nula");
@@ -69,6 +76,7 @@ public class ExportadorReservas {
         }
     }
     
+    //transforma una Reserva en una fila de texto separada por ; con sus datos principales, butacas, tipos de entrada y total.
     public String formatearLinea(Reserva r) {
         StringBuilder butacas = new StringBuilder();
         StringBuilder tipos = new StringBuilder();

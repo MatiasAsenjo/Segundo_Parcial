@@ -15,11 +15,13 @@ public class Cliente implements Serializable{
     private final String nombre;
     private final String dni;
 
+    //constructor
     public Cliente(String nombre, String dni) {
         this.nombre = nombre;
         this.dni = dni;
     }
-
+    
+    //getters
     public String getNombre() {
         return nombre;
     }
@@ -27,7 +29,8 @@ public class Cliente implements Serializable{
     public String getDni() {
         return dni;
     }
-
+    
+    //usa como criterio el dni para saber si un cliente es el mismo y de esa forma despues usarlo para no registrar el mismo cliente dos veces
     @Override
     public boolean equals(Object o) {
         if (this == o)return true;

@@ -18,21 +18,30 @@ import java.nio.file.StandardCopyOption;
  */
 public class ArchivoCine {
     
+    // Ruta relativa al proyecto: carpeta 'datos', archivo 'cine.dat'. Se crea sola al guardar.
     public static final Path RUTA_POR_DEFECTO = Path.of("Datos", "cine.dat" );
     
+    // Ubicacion del archivo de datos.
     private final Path ruta;
-
+    
+    /**
+     * Usa la ruta por defecto.
+     */
     public ArchivoCine() {
         this.ruta = RUTA_POR_DEFECTO;
     }
     
+    /**
+     * Permite elegir otra ruta.
+     */
     public ArchivoCine(Path ruta) {
         if (ruta == null) {
             throw new IllegalArgumentException("La ruta no puede ser nula");
         }
         this.ruta = ruta;
     }
-
+    
+    //Getter
     public Path getRuta() {
         return ruta;
     }
@@ -40,11 +49,18 @@ public class ArchivoCine {
     public Path getRutaAbsoluta() {
         return ruta.toAbsolutePath();
     }
-
+    
+    /**
+     * true si el archivo de datos ya existe.
+     */
     public boolean existe() {
         return Files.exists(ruta);
     }
-
+    
+    /**
+     * Lee el Cine desde el archivo. Si no existe, devuelve un Cine vacio. 
+     * Si existe pero esta dañado, lanza PersistenciaException sin tocarlo.
+     */
     public Cine cargar() throws PersistenciaException {
         Path absoluta = ruta.toAbsolutePath();
         if (!Files.exists(ruta)) {
@@ -65,7 +81,12 @@ public class ArchivoCine {
             throw new PersistenciaException("No se pudo leer el archivo en " + absoluta + ": " + e.getMessage(), e);
         }
     }
-
+    
+    
+    /**
+     * Guarda el estado completo. Escribe en un temporal y luego lo mueve sobre el archivo definitivo, 
+     * asi un fallo no destruye los datos anteriores.
+     */
     public void guardar(Cine cine) throws PersistenciaException {
         if (cine == null) {
             throw new IllegalArgumentException("El objeto Cine no puede ser nulo");

@@ -31,15 +31,21 @@ public class PruebaCineConsola {
 
         ArchivoCine archivoCine = new ArchivoCine(archivoPrueba);
         ExportadorReservas exportador = new ExportadorReservas();
-        List<String> informeIncidencias = new ArrayList<>();
+        
+        List<String> registradosOk = new ArrayList<>();
+        List<String> noRegistrados = new ArrayList<>();
 
+        // Limpia archivos previos de prueba para arrancar en un estado conocido
         try {
             Files.deleteIfExists(archivoPrueba);
             Files.deleteIfExists(csvPrueba);
-        } catch (Exception e) {
-            registrarAviso(informeIncidencias, "Limpieza inicial de archivos",
+            registrarExito(registradosOk, "Limpieza inicial",
                     "Archivos: " + archivoPrueba + " / " + csvPrueba,
-                    "No se pudieron borrar archivos previos: " + e.getMessage());
+                    "Archivos previos eliminados o inexistentes.");
+        } catch (Exception e) {
+            registrarFallo(noRegistrados, "Limpieza inicial",
+                    "Archivos: " + archivoPrueba + " / " + csvPrueba,
+                    "No se pudieron eliminar archivos previos: " + e.getMessage());
         }
 
         System.out.println("=== 1. CARGA INICIAL (DatosPrueba) ===");
@@ -50,10 +56,16 @@ public class PruebaCineConsola {
             System.out.println("Salas: " + cine.getSalas().cantidad());
             System.out.println("Funciones: " + cine.getFunciones().cantidad());
             System.out.println("Reservas iniciales: " + cine.getReservas().cantidad());
+            registrarExito(registradosOk, "Carga inicial de datos",
+                    "Peliculas=" + cine.getPeliculas().cantidad()
+                    + ", Salas=" + cine.getSalas().cantidad()
+                    + ", Funciones=" + cine.getFunciones().cantidad()
+                    + ", Reservas=" + cine.getReservas().cantidad(),
+                    "Datos iniciales cargados correctamente.");
         } catch (Exception e) {
-            registrarAviso(informeIncidencias, "Carga inicial de datos",
+            registrarFallo(noRegistrados, "Carga inicial de datos",
                     "DatosPrueba",
-                    "Fallo al cargar datos iniciales: " + e.getMessage());
+                    "No se pudieron cargar los datos iniciales: " + e.getMessage());
         }
 
         PeliculaServicio peliculaServicio = new PeliculaServicio(cine);
@@ -64,47 +76,61 @@ public class PruebaCineConsola {
         System.out.println("\n=== 2. REGLAS DE NEGOCIO: FUNCIONES Y SUPERPOSICION ===");
         Sala sala1 = null;
         Pelicula p1 = null;
+
         if (!salaServicio.listarTodos().isEmpty()) {
             sala1 = salaServicio.listarTodos().get(0);
+        } else {
+            registrarFallo(noRegistrados, "Seleccion de sala",
+                    "Lista de salas vacia",
+                    "No hay salas disponibles para probar funciones.");
         }
+
         if (!peliculaServicio.listarActivas().isEmpty()) {
             p1 = peliculaServicio.listarActivas().get(0);
+        } else {
+            registrarFallo(noRegistrados, "Seleccion de pelicula",
+                    "Lista de peliculas activas vacia",
+                    "No hay peliculas activas disponibles para probar funciones.");
         }
 
         LocalDate manana = LocalDate.now().plusDays(1);
         LocalDateTime horarioSuperpuesto = manana.atTime(LocalTime.of(19, 0));
 
-        // Intento de funcion superpuesta (misma sala y horario)
+        // Intento de crear funcion en horario y sala ya ocupados
         try {
-            funcionServicio.crearFuncion(p1, sala1, horarioSuperpuesto, 5000);
-            registrarAviso(informeIncidencias, "Validacion superposicion de funcion",
-                    "Sala: " + sala1 + " | Pelicula: " + p1 + " | Horario: " + horarioSuperpuesto,
-                    "Se permitio crear una funcion superpuesta cuando debia rechazarse.");
+            Funcion funcionSuperpuesta = funcionServicio.crearFuncion(p1, sala1, horarioSuperpuesto);
+            System.out.println("[AVISO] Se creo funcion superpuesta: " + funcionSuperpuesta);
+            registrarExito(registradosOk, "Registro de funcion superpuesta",
+                    "Funcion: " + funcionSuperpuesta + " | Sala: " + sala1 + " | Horario: " + horarioSuperpuesto,
+                    "Se registro la funcion (revisar si debia bloquearse por superposicion).");
         } catch (NegocioException e) {
             System.out.println("[OK] Rechazo superposicion: " + e.getMessage());
-            registrarAviso(informeIncidencias, "Intento de funcion superpuesta",
-                    "Sala: " + sala1 + " | Pelicula: " + p1 + " | Horario: " + horarioSuperpuesto,
-                    "Rechazado por regla de negocio: " + e.getMessage());
+            registrarFallo(noRegistrados, "Registro de funcion (superposicion)",
+                    "Pelicula: " + p1 + " | Sala: " + sala1 + " | Horario: " + horarioSuperpuesto,
+                    "No se pudo registrar por conflicto de horario/sala: " + e.getMessage());
         } catch (Exception e) {
-            registrarAviso(informeIncidencias, "Creacion de funcion superpuesta",
-                    "Sala: " + sala1 + " | Pelicula: " + p1 + " | Horario: " + horarioSuperpuesto,
-                    "Error inesperado: " + e.getMessage());
+            registrarFallo(noRegistrados, "Registro de funcion (superposicion)",
+                    "Pelicula: " + p1 + " | Sala: " + sala1 + " | Horario: " + horarioSuperpuesto,
+                    "Error inesperado al intentar registrar: " + e.getMessage());
         }
 
         // Creacion de funcion en horario libre
         Funcion funcionLibre = null;
         LocalDateTime horarioLibre = manana.atTime(LocalTime.of(14, 0));
         try {
-            funcionLibre = funcionServicio.crearFuncion(p1, sala1, horarioLibre, 4800);
+            funcionLibre = funcionServicio.crearFuncion(p1, sala1, horarioLibre);
             System.out.println("[OK] Funcion creada: " + funcionLibre);
+            registrarExito(registradosOk, "Registro de funcion",
+                    "Funcion: " + funcionLibre + " | Sala: " + sala1 + " | Horario: " + horarioLibre,
+                    "Funcion registrada correctamente en horario disponible.");
         } catch (NegocioException e) {
-            registrarAviso(informeIncidencias, "Creacion de funcion en horario libre",
-                    "Sala: " + sala1 + " | Pelicula: " + p1 + " | Horario: " + horarioLibre + " | Precio: 4800",
-                    "No se pudo crear la funcion: " + e.getMessage());
+            registrarFallo(noRegistrados, "Registro de funcion",
+                    "Pelicula: " + p1 + " | Sala: " + sala1 + " | Horario: " + horarioLibre,
+                    "No se pudo registrar la funcion: " + e.getMessage());
         } catch (Exception e) {
-            registrarAviso(informeIncidencias, "Creacion de funcion en horario libre",
-                    "Sala: " + sala1 + " | Pelicula: " + p1 + " | Horario: " + horarioLibre,
-                    "Error inesperado: " + e.getMessage());
+            registrarFallo(noRegistrados, "Registro de funcion",
+                    "Pelicula: " + p1 + " | Sala: " + sala1 + " | Horario: " + horarioLibre,
+                    "Error inesperado al registrar la funcion: " + e.getMessage());
         }
 
         System.out.println("\n=== 3. REGLAS DE NEGOCIO: RESERVAS Y POLIMORFISMO ===");
@@ -116,79 +142,101 @@ public class PruebaCineConsola {
         Reserva reservaCreada = null;
         if (funcionLibre != null) {
             try {
-                double estimado = reservaServicio.calcularValorFinal(funcionLibre, seleccion);
+                
+                double estimado = reservaServicio.calcularValorFinal(seleccion);
                 reservaCreada = reservaServicio.confirmarReserva(cliente, funcionLibre, seleccion);
+                
                 imprimirComprobante(reservaCreada, estimado);
+                registrarExito(registradosOk, "Registro de reserva",
+                        "Codigo: " + reservaCreada.getCodigoReserva()
+                        + " | Cliente: " + cliente
+                        + " | Funcion: " + funcionLibre
+                        + " | Butacas: " + seleccion.keySet()
+                        + " | Total: $" + reservaCreada.getPrecioTotal(),
+                        "Reserva confirmada y registrada.");
             } catch (NegocioException e) {
-                registrarAviso(informeIncidencias, "Confirmacion de reserva",
+                registrarFallo(noRegistrados, "Registro de reserva",
                         "Cliente: " + cliente + " | Funcion: " + funcionLibre + " | Butacas: " + seleccion.keySet(),
-                        "Rechazada por regla de negocio: " + e.getMessage());
+                        "No se pudo registrar la reserva: " + e.getMessage());
             } catch (Exception e) {
-                registrarAviso(informeIncidencias, "Confirmacion de reserva",
-                        "Cliente: " + cliente + " | Funcion: " + funcionLibre,
-                        "Error inesperado al reservar: " + e.getMessage());
+                registrarFallo(noRegistrados, "Registro de reserva",
+                        "Cliente: " + cliente + " | Funcion: " + funcionLibre + " | Butacas: " + seleccion.keySet(),
+                        "Error inesperado al registrar la reserva: " + e.getMessage());
             }
 
-            // Intento de reservar butaca ya ocupada
+            // Intento de reservar butaca ya ocupada en la misma funcion
             Map<Butaca, TipoEntrada> repetida = new LinkedHashMap<>();
             repetida.put(new Butaca(2, 1), TipoEntrada.GENERAL);
+            Cliente otroCliente = new Cliente("Otro Cliente", "31222333");
             try {
-                reservaServicio.confirmarReserva(new Cliente("Otro Cliente", "31222333"), funcionLibre, repetida);
-                registrarAviso(informeIncidencias, "Validacion butaca ocupada",
-                        "Funcion: " + funcionLibre + " | Butaca: " + new Butaca(2, 1),
-                        "Se permitio reservar una butaca ocupada cuando debia rechazarse.");
+                Reserva reservaRepetida = reservaServicio.confirmarReserva(otroCliente, funcionLibre, repetida);
+                registrarExito(registradosOk, "Registro de reserva en butaca ocupada",
+                        "Codigo: " + reservaRepetida.getCodigoReserva()
+                        + " | Cliente: " + otroCliente
+                        + " | Funcion: " + funcionLibre
+                        + " | Butaca: " + new Butaca(2, 1),
+                        "Se registro la reserva sobre una butaca ya tomada.");
             } catch (NegocioException e) {
                 System.out.println("[OK] Rechazo butaca ocupada: " + e.getMessage());
-                registrarAviso(informeIncidencias, "Intento sobre butaca ocupada",
-                        "Funcion: " + funcionLibre + " | Butaca: " + new Butaca(2, 1),
-                        "Rechazado por regla de negocio: " + e.getMessage());
+                registrarFallo(noRegistrados, "Registro de reserva (butaca ocupada)",
+                        "Cliente: " + otroCliente + " | Funcion: " + funcionLibre + " | Butaca: " + new Butaca(2, 1),
+                        "No se pudo registrar porque la butaca ya estaba ocupada: " + e.getMessage());
             } catch (Exception e) {
-                registrarAviso(informeIncidencias, "Intento sobre butaca ocupada",
-                        "Funcion: " + funcionLibre + " | Butaca: " + new Butaca(2, 1),
-                        "Error inesperado: " + e.getMessage());
+                registrarFallo(noRegistrados, "Registro de reserva (butaca ocupada)",
+                        "Cliente: " + otroCliente + " | Funcion: " + funcionLibre + " | Butaca: " + new Butaca(2, 1),
+                        "Error inesperado al intentar reservar: " + e.getMessage());
             }
         } else {
-            registrarAviso(informeIncidencias, "Pruebas de reserva en funcionLibre",
+            registrarFallo(noRegistrados, "Pruebas de reserva en funcionLibre",
                     "funcionLibre = null",
-                    "Se omitieron reservas en funcionLibre porque la funcion no se creo.");
+                    "No se pudieron probar reservas en funcionLibre porque la funcion no se registro.");
         }
 
-        // Reserva en otra funcion con misma butaca
+        // Reserva en otra funcion con la misma ubicacion de butaca
         if (funcionServicio.listarTodos().size() > 1) {
             Funcion otraFuncion = funcionServicio.listarTodos().get(1);
             try {
                 Reserva reservaOtraFuncion = reservaServicio.confirmarReserva(
                         cliente, otraFuncion, Map.of(new Butaca(2, 1), TipoEntrada.GENERAL));
                 System.out.println("[OK] Misma ubicacion en otra funcion permitida: " + reservaOtraFuncion.getCodigoReserva());
+                registrarExito(registradosOk, "Registro de reserva en otra funcion",
+                        "Codigo: " + reservaOtraFuncion.getCodigoReserva()
+                        + " | Cliente: " + cliente
+                        + " | Funcion: " + otraFuncion
+                        + " | Butaca: " + new Butaca(2, 1),
+                        "Reserva registrada en otra funcion distinta.");
             } catch (NegocioException e) {
-                registrarAviso(informeIncidencias, "Reserva en otra funcion",
+                registrarFallo(noRegistrados, "Registro de reserva en otra funcion",
                         "Cliente: " + cliente + " | Funcion: " + otraFuncion + " | Butaca: " + new Butaca(2, 1),
-                        "Rechazada por regla de negocio: " + e.getMessage());
+                        "No se pudo registrar la reserva: " + e.getMessage());
             } catch (Exception e) {
-                registrarAviso(informeIncidencias, "Reserva en otra funcion",
-                        "Cliente: " + cliente + " | Funcion: " + otraFuncion,
-                        "Error inesperado: " + e.getMessage());
+                registrarFallo(noRegistrados, "Registro de reserva en otra funcion",
+                        "Cliente: " + cliente + " | Funcion: " + otraFuncion + " | Butaca: " + new Butaca(2, 1),
+                        "Error inesperado al registrar la reserva: " + e.getMessage());
             }
         }
 
-        // Intento de reservar funcion ya iniciada
+        // Intento de reservar en una funcion ya iniciada
         LocalDateTime horarioPasado = LocalDateTime.now().minusHours(2);
         try {
-            Funcion funcionPasada = new Funcion(p1, sala1, horarioPasado, 4000);
+            Funcion funcionPasada = new Funcion(p1, sala1, horarioPasado);
             cine.getFunciones().agregar(funcionPasada);
-            reservaServicio.confirmarReserva(cliente, funcionPasada, Map.of(new Butaca(1, 1), TipoEntrada.GENERAL));
-            registrarAviso(informeIncidencias, "Validacion funcion iniciada",
-                    "Sala: " + sala1 + " | Horario: " + horarioPasado,
-                    "Se permitio reservar una funcion ya iniciada cuando debia rechazarse.");
+            Reserva reservaPasada = reservaServicio.confirmarReserva(
+                    cliente, funcionPasada, Map.of(new Butaca(1, 1), TipoEntrada.GENERAL));
+            registrarExito(registradosOk, "Registro de reserva en funcion iniciada",
+                    "Codigo: " + reservaPasada.getCodigoReserva()
+                    + " | Sala: " + sala1
+                    + " | Horario: " + horarioPasado,
+                    "Se registro la reserva en una funcion ya iniciada.");
         } catch (NegocioException e) {
             System.out.println("[OK] Rechazo funcion iniciada: " + e.getMessage());
-            registrarAviso(informeIncidencias, "Intento en funcion iniciada",
-                    "Sala: " + sala1 + " | Horario: " + horarioPasado,
-                    "Rechazado por regla de negocio: " + e.getMessage());
+            registrarFallo(noRegistrados, "Registro de reserva (funcion iniciada)",
+                    "Cliente: " + cliente + " | Sala: " + sala1 + " | Horario: " + horarioPasado + " | Butaca: " + new Butaca(1, 1),
+                    "No se pudo registrar porque la funcion ya estaba iniciada: " + e.getMessage());
         } catch (Exception e) {
-            registrarAviso(informeIncidencias, "Intento en funcion iniciada",
-                    "Sala: " + sala1 + " | Horario: " + horarioPasado,
-                    "Error inesperado: " + e.getMessage());
+            registrarFallo(noRegistrados, "Registro de reserva (funcion iniciada)",
+                    "Cliente: " + cliente + " | Sala: " + sala1 + " | Horario: " + horarioPasado,
+                    "Error inesperado al intentar reservar: " + e.getMessage());
         }
 
         System.out.println("\n=== 4. CANCELACION Y LIBERACION DE BUTACAS ===");
@@ -200,31 +248,36 @@ public class PruebaCineConsola {
                 System.out.println("Estado tras cancelar: " + reservaCreada.getEstado());
                 System.out.println("Ocupadas despues de cancelar: "
                         + reservaServicio.butacasOcupadas(funcionLibre));
+                registrarExito(registradosOk, "Cancelacion de reserva",
+                        "Codigo: " + reservaCreada.getCodigoReserva()
+                        + " | Estado actual: " + reservaCreada.getEstado()
+                        + " | Funcion: " + funcionLibre,
+                        "Reserva cancelada y butacas liberadas.");
             } catch (NegocioException e) {
-                registrarAviso(informeIncidencias, "Cancelacion de reserva",
+                registrarFallo(noRegistrados, "Cancelacion de reserva",
                         "Codigo: " + reservaCreada.getCodigoReserva(),
-                        "No se pudo cancelar: " + e.getMessage());
+                        "No se pudo cancelar la reserva: " + e.getMessage());
             } catch (Exception e) {
-                registrarAviso(informeIncidencias, "Cancelacion de reserva",
+                registrarFallo(noRegistrados, "Cancelacion de reserva",
                         "Codigo: " + reservaCreada.getCodigoReserva(),
-                        "Error inesperado: " + e.getMessage());
+                        "Error inesperado al cancelar: " + e.getMessage());
             }
 
-            // Intento de cancelar dos veces
+            // Intento de cancelar una reserva ya cancelada
             try {
                 reservaServicio.cancelarReserva(reservaCreada.getCodigoReserva());
-                registrarAviso(informeIncidencias, "Validacion doble cancelacion",
+                registrarExito(registradosOk, "Segunda cancelacion de reserva",
                         "Codigo: " + reservaCreada.getCodigoReserva(),
-                        "Se permitio cancelar la misma reserva dos veces.");
+                        "Se ejecuto una segunda cancelacion sobre la misma reserva.");
             } catch (NegocioException e) {
                 System.out.println("[OK] Rechazo doble cancelacion: " + e.getMessage());
-                registrarAviso(informeIncidencias, "Intento de doble cancelacion",
-                        "Codigo: " + reservaCreada.getCodigoReserva(),
-                        "Rechazado por regla de negocio: " + e.getMessage());
+                registrarFallo(noRegistrados, "Cancelacion de reserva (ya cancelada)",
+                        "Codigo: " + reservaCreada.getCodigoReserva() + " | Estado: " + reservaCreada.getEstado(),
+                        "No se pudo cancelar nuevamente: " + e.getMessage());
             } catch (Exception e) {
-                registrarAviso(informeIncidencias, "Intento de doble cancelacion",
+                registrarFallo(noRegistrados, "Cancelacion de reserva (ya cancelada)",
                         "Codigo: " + reservaCreada.getCodigoReserva(),
-                        "Error inesperado: " + e.getMessage());
+                        "Error inesperado al intentar cancelar: " + e.getMessage());
             }
         }
 
@@ -233,28 +286,51 @@ public class PruebaCineConsola {
         try {
             archivoCine.guardar(cine);
             System.out.println("[OK] Guardado en: " + archivoCine.getRutaAbsoluta());
+            registrarExito(registradosOk, "Guardado binario de cine",
+                    "Archivo: " + archivoCine.getRutaAbsoluta(),
+                    "Estado guardado en disco correctamente.");
 
             cineRecuperado = archivoCine.cargar();
             ReservaServicio reservasRecuperadas = new ReservaServicio(cineRecuperado);
             System.out.println("Reservas recuperadas tras reiniciar: " + cineRecuperado.getReservas().cantidad());
+            registrarExito(registradosOk, "Recuperacion de datos desde archivo",
+                    "Archivo: " + archivoCine.getRutaAbsoluta()
+                    + " | Reservas recuperadas: " + cineRecuperado.getReservas().cantidad(),
+                    "Datos cargados desde el archivo binario.");
 
             if (reservaCreada != null) {
                 Reserva rRecuperada = reservasRecuperadas.buscarPorCodigo(reservaCreada.getCodigoReserva());
-                System.out.println("Reserva " + reservaCreada.getCodigoReserva() + " recuperada con estado: "
-                        + (rRecuperada != null ? rRecuperada.getEstado() : "NO ENCONTRADA"));
+                if (rRecuperada != null) {
+                    System.out.println("Reserva " + reservaCreada.getCodigoReserva()
+                            + " recuperada con estado: " + rRecuperada.getEstado());
+                    registrarExito(registradosOk, "Busqueda de reserva recuperada",
+                            "Codigo: " + reservaCreada.getCodigoReserva() + " | Estado: " + rRecuperada.getEstado(),
+                            "Reserva encontrada tras recargar.");
+                } else {
+                    System.out.println("Reserva " + reservaCreada.getCodigoReserva() + " -> NO ENCONTRADA");
+                    registrarFallo(noRegistrados, "Busqueda de reserva recuperada",
+                            "Codigo: " + reservaCreada.getCodigoReserva(),
+                            "No se encontro la reserva en el estado recuperado.");
+                }
             }
         } catch (PersistenciaException e) {
-            registrarAviso(informeIncidencias, "Persistencia de datos",
+            registrarFallo(noRegistrados, "Persistencia de datos",
                     "Archivo: " + archivoCine.getRutaAbsoluta(),
-                    "Error de persistencia: " + e.getMessage());
+                    "Fallo de persistencia: " + e.getMessage());
         } catch (Exception e) {
-            registrarAviso(informeIncidencias, "Persistencia de datos",
+            registrarFallo(noRegistrados, "Persistencia de datos",
                     "Archivo: " + archivoCine.getRutaAbsoluta(),
                     "Error inesperado en persistencia: " + e.getMessage());
         }
 
         System.out.println("\n=== 6. EXPORTACION A CSV ===");
-        Cine origenExportacion = (cineRecuperado != null) ? cineRecuperado : cine;
+        Cine origenExportacion;
+        if (cineRecuperado != null) {
+            origenExportacion = cineRecuperado;
+        } else {
+            origenExportacion = cine;
+        }
+
         try {
             exportador.exportar(origenExportacion.getReservas().listar(), csvPrueba);
             List<String> lineasCsv = exportador.leerLineas(csvPrueba);
@@ -262,41 +338,68 @@ public class PruebaCineConsola {
             for (String linea : lineasCsv) {
                 System.out.println("  " + linea);
             }
+            registrarExito(registradosOk, "Exportacion a CSV",
+                    "Archivo CSV: " + csvPrueba.toAbsolutePath() + " | Filas leidas: " + lineasCsv.size(),
+                    "Reservas exportadas y verificadas en CSV.");
         } catch (PersistenciaException e) {
-            registrarAviso(informeIncidencias, "Exportacion CSV",
+            registrarFallo(noRegistrados, "Exportacion a CSV",
                     "Archivo CSV: " + csvPrueba.toAbsolutePath(),
-                    "Error de persistencia al exportar: " + e.getMessage());
+                    "No se pudo exportar el CSV: " + e.getMessage());
         } catch (Exception e) {
-            registrarAviso(informeIncidencias, "Exportacion CSV",
+            registrarFallo(noRegistrados, "Exportacion a CSV",
                     "Archivo CSV: " + csvPrueba.toAbsolutePath(),
-                    "Error inesperado al exportar: " + e.getMessage());
+                    "Error inesperado al exportar el CSV: " + e.getMessage());
         }
-
-        imprimirInforme(informeIncidencias);
+        
+        
+        imprimirInformeCompleto(registradosOk, noRegistrados);
+    }
+    
+    
+    //metodos de uso interno de la clase
+    private static void registrarExito(List<String> listaOk, String contexto, String datos, String detalle) {
+        String entrada = "Operacion: " + contexto
+                + " | Datos: " + datos
+                + " | Detalle: " + detalle;
+        listaOk.add(entrada);
     }
 
-    private static void registrarAviso(List<String> informe, String contexto, String datos, String motivo) {
-        String aviso = "Contexto: " + contexto
+    
+    private static void registrarFallo(List<String> listaFallos, String contexto, String datos, String motivo) {
+        String entrada = "Operacion: " + contexto
                 + " | Datos: " + datos
                 + " | Motivo: " + motivo;
-        informe.add(aviso);
+        listaFallos.add(entrada);
     }
 
-    private static void imprimirInforme(List<String> informe) {
-        System.out.println("\n==========================================");
-        System.out.println("       INFORME DE AVISOS E INCIDENCIAS");
-        System.out.println("==========================================");
-        if (informe.isEmpty()) {
-            System.out.println("No se registraron avisos ni errores.");
+    
+    private static void imprimirInformeCompleto(List<String> listaOk, List<String> listaFallos) {
+        System.out.println("\n==========================================================");
+        System.out.println("              INFORME GENERAL DE RESULTADOS");
+        System.out.println("==========================================================");
+
+        System.out.println("\n--- SI SE PUDIERON REGISTRAR / REALIZAR (" + listaOk.size() + ") ---");
+        if (listaOk.isEmpty()) {
+            System.out.println("Ningun elemento o accion se registro como exitoso.");
         } else {
-            System.out.println("Total de registros en informe: " + informe.size());
-            for (int i = 0; i < informe.size(); i++) {
-                System.out.println((i + 1) + ". " + informe.get(i));
+            for (int i = 0; i < listaOk.size(); i++) {
+                System.out.println((i + 1) + ". " + listaOk.get(i));
             }
         }
-        System.out.println("==========================================");
+
+        System.out.println("\n--- NO SE PUDIERON REGISTRAR / AVISOS (" + listaFallos.size() + ") ---");
+        if (listaFallos.isEmpty()) {
+            System.out.println("No hubo elementos rechazados ni errores.");
+        } else {
+            for (int i = 0; i < listaFallos.size(); i++) {
+                System.out.println((i + 1) + ". " + listaFallos.get(i));
+            }
+        }
+
+        System.out.println("\n==========================================================");
     }
 
+    
     private static void imprimirComprobante(Reserva reserva, double estimado) {
         System.out.println("[OK] Reserva confirmada: " + reserva.getCodigoReserva());
         System.out.println("     Cliente: " + reserva.getCliente());

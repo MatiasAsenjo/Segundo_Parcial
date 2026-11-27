@@ -10,16 +10,16 @@ public class Pelicula implements Serializable{
     
     private String titulo;
     private int duracion;
-    private boolean enCurso;
     private boolean disponible;
-
-    public Pelicula(String titulo, int duracion, boolean enCurso) {
+    
+    //Constructor
+    public Pelicula(String titulo, int duracion) {
         this.titulo = titulo;
         this.duracion = duracion;
-        this.enCurso = enCurso;
-        this.disponible = true;
+        this.disponible = true; //deje disponible en true pensando que una pelicula recien ingresada estaria disponible en cartelera
     }
-
+    
+    //getters
     public String getTitulo() {
         return titulo;
     }
@@ -28,14 +28,12 @@ public class Pelicula implements Serializable{
         return duracion;
     }
 
-    public boolean isEnCurso() {
-        return enCurso;
-    }
 
     public boolean isDisponible() {
         return disponible;
     }
-
+    
+    //setters
     public void setTitulo(String titulo) {
         this.titulo = titulo;
     }
@@ -44,11 +42,6 @@ public class Pelicula implements Serializable{
         this.duracion = duracion;
     }
     
-    
-
-    public void setEnCurso(boolean transmitiendo) {
-        this.enCurso = transmitiendo;
-    }
 
     public void setDisponible(boolean disponible) {
         this.disponible = disponible;

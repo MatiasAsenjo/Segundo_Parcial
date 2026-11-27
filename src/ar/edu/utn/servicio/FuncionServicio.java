@@ -18,20 +18,44 @@ import java.util.Objects;
 /**
  *
  * @author Maaj
+ 
+ clase encargada de manejar las funciones.
+ 
+ 
  */
 public class FuncionServicio extends Servicio<Funcion>{
     
+    //
     public FuncionServicio(Cine cine) {
         super(cine);
     }
-
-    public LocalDateTime calcularHorarioFin(Funcion funcion) {
-        if (funcion == null) {
-            throw new IllegalArgumentException("La funcion no puede ser nula.");
+    
+    /*Crea una funcion y usa lso metodos calcuilarHOrarioFin y haySuperposicion para validar que ninguna funcion
+     se solape con otra funcion existente
+    */
+    public Funcion crearFuncion(Pelicula pelicula, Sala sala, LocalDateTime horario) throws NegocioException {
+        if (pelicula == null || !cine.getPeliculas().contiene(pelicula)) {
+            throw new NegocioException("Debe seleccionar una pelicula registrada.");
         }
-        return calcularHorarioFin(funcion.getHorario(), funcion.getPelicula());
-    }
+        if (!pelicula.isDisponible()) {
+            throw new NegocioException("La pelicula \"" + pelicula.getTitulo() + "\" esta dada de baja.");
+        }
+        if (sala == null || !cine.getSalas().contiene(sala)) {
+            throw new NegocioException("Debe seleccionar una sala registrada.");
+        }
+        if (horario == null) {
+            throw new NegocioException("Debe tener horario.");
+        }
 
+        LocalDateTime fin = calcularHorarioFin(horario, pelicula);
+        if (haySuperposicion(sala, horario, fin)) {
+            throw new NegocioException("La sala " + sala.getNumeroSala() + " ya tiene una funcion en ese rango horario.");
+        }
+        Funcion nueva = new Funcion(pelicula, sala, horario);
+        cine.getFunciones().agregar(nueva);
+        return nueva;
+    }
+    
     public LocalDateTime calcularHorarioFin(LocalDateTime inicio, Pelicula pelicula) {
         if (inicio == null) {
             throw new IllegalArgumentException("El horario de inicio no puede ser nulo.");
@@ -44,12 +68,13 @@ public class FuncionServicio extends Servicio<Funcion>{
         }
         return inicio.plusMinutes(pelicula.getDuracion());
     }
-
+    
+    
     public boolean haySuperposicion(Sala sala, LocalDateTime inicioNueva, LocalDateTime finNueva) {
         for (Funcion actual : cine.getFunciones().listar()) {
             if (Objects.equals(actual.getSala(), sala)) {
                 LocalDateTime inicioExistente = actual.getHorario();
-                LocalDateTime finExistente = calcularHorarioFin(actual);
+                LocalDateTime finExistente = actual.getHorarioFin();
                 if (inicioNueva.isBefore(finExistente) && finNueva.isAfter(inicioExistente)) {
                     return true;
                 }
@@ -58,30 +83,11 @@ public class FuncionServicio extends Servicio<Funcion>{
         return false;
     }
 
-    public Funcion crearFuncion(Pelicula pelicula, Sala sala, LocalDateTime horario, double precio) throws NegocioException {
-        if (pelicula == null || !cine.getPeliculas().contiene(pelicula)) {
-            throw new NegocioException("Debe seleccionar una pelicula registrada.");
-        }
-        if (!pelicula.isDisponible()) {
-            throw new NegocioException("La pelicula \"" + pelicula.getTitulo() + "\" esta dada de baja.");
-        }
-        if (sala == null || !cine.getSalas().contiene(sala)) {
-            throw new NegocioException("Debe seleccionar una sala registrada.");
-        }
-        if (horario == null) {
-            throw new NegocioException("Debe indicar fecha y horario.");
-        }
-        validarPrecio(precio);
-
-        LocalDateTime fin = calcularHorarioFin(horario, pelicula);
-        if (haySuperposicion(sala, horario, fin)) {
-            throw new NegocioException("La sala " + sala.getNumeroSala() + " ya tiene una funcion en ese rango horario.");
-        }
-        Funcion nueva = new Funcion(pelicula, sala, horario, precio);
-        cine.getFunciones().agregar(nueva);
-        return nueva;
-    }
     
+    
+    /**
+     * Indica al padre que este servicio trabaja con el repositorio de funciones.
+     */
     @Override
     protected Repositorio<Funcion> getRepositorio() {
         return cine.getFunciones();
@@ -92,7 +98,9 @@ public class FuncionServicio extends Servicio<Funcion>{
         return ordenar(super.listarTodos());
     }
     
-    
+    /*Metodos que tenia pensado usar en la interfas en caso 
+    de hacer un filtro para facilitar la busqueda de funciones
+    */
     public List<Funcion> buscarPorSala(Sala sala) {
         List<Funcion> encontradas = new ArrayList<>();
         for (Funcion f : cine.getFunciones().listar()) {
@@ -149,13 +157,6 @@ public class FuncionServicio extends Servicio<Funcion>{
             }
         });
         return lista;
-    }
-    
-    
-    private void validarPrecio(double precio) throws NegocioException {
-        if (Double.isNaN(precio) || precio < 0) {
-            throw new NegocioException("El precio de la funcion no puede ser negativo.");
-        }
     }
     
 }
